@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golem28 Unit Builder</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --panel-bg: #ffffff;
+            --border-color: #333;
+            --accent-color: #d32f2f;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            justify-content: center;
+        }
+
+        /* Controls Section */
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background: var(--panel-bg);
+            padding: 25px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        h2 { 
+            border-bottom: 2px solid #000; 
+            padding-bottom: 5px; 
+            margin-top: 0;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .section-box { margin-bottom: 30px; }
+
+        .points-display {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            background: #eee;
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .item-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: #fafafa;
+        }
+
+        label {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            padding: 5px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        label:hover { background-color: #e0e0e0; }
+
+        input[type="checkbox"] { 
+            margin-right: 10px; 
+            margin-top: 4px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            box-sizing: border-box; /* Ensures padding doesn't break layout */
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .item-name { font-weight: bold; }
+        .item-desc { font-size: 0.85em; color: #555; }
+
+        /* Actions */
+        .actions {
+            margin-top: 20px;
+            border-top: 2px solid #ddd;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-download {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #333;
+            color: white;
+            border: none;
+            font-family: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-download:hover {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-secondary {
+            background-color: #555;
+            font-size: 14px;
+            padding: 10px;
+        }
+
+        /* The Golem Card (Preview) */
+        .golem-card {
+            flex: 1;
+            min-width: 350px;
+            max-width: 500px;
+            background: white;
+            border: 4px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+            position: relative;
+            height: fit-content;
+        }
+
+        .card-header {
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            border-bottom: 4px double black;
+            text-align: center;
+            word-wrap: break-word; /* Handle long names */
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            border-bottom: 1px dashed #999;
+            padding-bottom: 5px;
+        }
+
+        .stat-label { font-weight: bold; }
+        .stat-value { font-weight: bold; font-size: 1.2em;}
+
+        .keywords-section {
+            margin-top: 20px;
+            border-top: 2px solid black;
+            border-bottom: 2px solid black;
+            padding: 10px 0;
+            min-height: 50px;
+        }
+
+        .commands-list {
+            margin-top: 20px;
+        }
+        
+        .commands-list h3 {
+            text-align: center;
+            text-decoration: underline;
+            margin-bottom: 15px;
+        }
+
+        .command-item {
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .command-name { 
+            font-weight: 900; 
+            text-decoration: underline; 
+            margin-right: 5px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .golem-card {
+                width: 100%;
+                max-width: none;
+                box-sizing: border-box;
+            }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .controls, header { display: none; }
+            .container { display: block; }
+            .golem-card { 
+                border: 2px solid black; 
+                box-shadow: none; 
+                width: 100%; 
+                max-width: 100%;
+                page-break-inside: avoid;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Golem28</h1>
+    <h1>Golem Builder</h1>
+    <p>Construct your construct.</p>
+</header>
+
+<div class="container">
+    <!-- LEFT COLUMN: BUILDER CONTROLS -->
+    <div class="controls">
+        
+        <!-- Name Input -->
+        <div class="section-box">
+            <h2>Name</h2>
+            <input type="text" id="golem-name-input" placeholder="Enter Golem Name (e.g., IRON GIANT)" oninput="updateName()">
+        </div>
+
+        <!-- Keywords/Body Selection -->
+        <div class="section-box">
+            <h2>1. Body</h2>
+            <div class="points-display">Worth Spent: <span id="kw-points">0</span> / 7</div>
+            <p>Select body traits to modify stats. Max 7 Worth. Only one trait per attribute type.</p>
+            <div id="keyword-list" class="item-list">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+
+        <!-- Commands Selection -->
+        <div class="section-box">
+            <h2>2. Commands</h2>
+            <div class="points-display">Total Worth: <span id="cmd-worth">0</span> / 10</div>
+            <p>Select commands. Max 10 Worth.</p>
+            <div id="command-list" class="item-list">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-download btn-secondary" onclick="generateASCII()">Download ASCII Text</button>
+            <p style="text-align: center; font-size: 0.8em; margin-top: 0;">Or press Ctrl+P to print</p>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: PREVIEW CARD -->
+    <div class="golem-card" id="print-area">
+        <div class="card-header" id="card-header-text">GOLEM MODEL</div>
+
+        <div class="stats-grid">
+            <div class="stat-block">
+                <span class="stat-label">DURABILITY</span>
+                <span class="stat-value"><span id="val-dur">3</span></span>
+            </div>
+
+            <div class="stat-block">
+                <span class="stat-label">NIMBLENESS</span>
+                <span class="stat-value"><span id="val-nimb">3</span></span>
+            </div>
+
+            <div class="stat-block">
+                <span class="stat-label">CLOUT</span>
+                <span class="stat-value"><span id="val-clout">3</span>D</span>
+            </div>
+
+            <div class="stat-block">
+                <span class="stat-label">WARD</span>
+                <span class="stat-value"><span id="val-ward">3</span>D</span>
+            </div>
+
+            <div class="stat-block">
+                <span class="stat-label">MIND</span>
+                <span class="stat-value"><span id="val-mind">3</span>D</span>
+            </div>
+
+            <div class="stat-block">
+                <span class="stat-label">RANGE</span>
+                <span class="stat-value" id="val-range">BtB</span>
+            </div>
+        </div>
+
+        <div class="keywords-section">
+            <span class="stat-label">BODY:</span>
+            <div id="card-keywords" style="font-size: 14px; margin-top:5px; font-style:italic;">
+                None
+            </div>
+        </div>
+
+        <div class="commands-list">
+            <h3>COMMANDS</h3>
+            <div id="card-commands">
+                <!-- Selected commands appear here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATA SOURCE: Drawing2-Model.pdf and GOLEM28 SHIT.pdf
+
+    // Base Stats
+    const baseStats = {
+        durability: 3,
+        nimbleness: 3,
+        clout: 3,
+        ward: 3,
+        mind: 3
+    };
+
+    // Body/Keywords Data
+    const keywordsData = [
+        { name: "Hardened", cost: 1, group: "durability", effect: "+1 TO DURABILITY" },
+        { name: "Iron-Wrought", cost: 2, group: "durability", effect: "+2 TO DURABILITY" },
+        { name: "Adamantine", cost: 3, group: "durability", effect: "+3 TO DURABILITY" },
+        
+        { name: "Restless", cost: 1, group: "nimbleness", effect: "+1 TO NIMBLENESS" },
+        { name: "Swift", cost: 2, group: "nimbleness", effect: "+2 TO NIMBLENESS" },
+        { name: "Quicksilver", cost: 3, group: "nimbleness", effect: "+3 TO NIMBLENESS" },
+        
+        { name: "Vicious", cost: 1, group: "clout", effect: "+1D TO CLOUT" },
+        { name: "Brutal", cost: 2, group: "clout", effect: "+2D TO CLOUT" },
+        { name: "Ruinous", cost: 3, group: "clout", effect: "+3D TO CLOUT" },
+        
+        { name: "Lucid", cost: 1, group: "mind", effect: "+1D TO MIND" },
+        { name: "Cunning", cost: 2, group: "mind", effect: "+2D TO MIND" },
+        { name: "Sage", cost: 3, group: "mind", effect: "+1D TO MIND" }, 
+        
+        { name: "Sheltered", cost: 1, group: "ward", effect: "+1D TO WARD" },
+        { name: "Fortified", cost: 2, group: "ward", effect: "+2D TO WARD" },
+        { name: "Inviolable", cost: 3, group: "ward", effect: "+3D TO WARD" },
+        
+        { name: "Encroaching", cost: 2, group: "range", effect: "May attack targets within 3\"" },
+        { name: "Stalking", cost: 3, group: "range", effect: "May attack targets within 6\"" },
+        { name: "Harrowing", cost: 4, group: "range", effect: "May attack targets within 9\"" }
+    ];
+
+    // Commands Data
+    const commandsData = [
+        // Move Commands
+        { name: "DASH", type: "Move", worth: 0, desc: "Move up to Nimbleness in inches. May then make another non-move command." },
+        { name: "LASH", type: "Move", worth: 1, desc: "Roll 1d6, add to Movement, move that value in inches." },
+        { name: "CRASH", type: "Move", worth: 2, desc: "Declare target. Roll Nimbleness. Move that amount. If BtB, Attack +2D." },
+        
+        // Violent Commands
+        { name: "BASH", type: "Violent", worth: 0, desc: "Perform a physical attack at range." },
+        { name: "GASH", type: "Violent", worth: 3, desc: "Perform two physical attacks at range." },
+        { name: "GNASH", type: "Violent", worth: 3, desc: "Physical attack. On success, target is Enwrapped." },
+        { name: "SLASH", type: "Violent", worth: 3, desc: "Physical attack, target gets -1D to Guard roll." },
+        { name: "SMASH", type: "Violent", worth: 2, desc: "Physical attack. Add 3 to Clout result." },
+        { name: "THRASH", type: "Violent", worth: 3, desc: "Physical attack on all BtB Golems." },
+        { name: "WHIPLASH", type: "Violent", worth: 2, desc: "Physical attack. Success = No damage but Stunned." },
+
+        // Productive Commands
+        { name: "STASH", type: "Productive", worth: 0, desc: "Pick up an item, objective, or downed golem." },
+        { name: "CASH", type: "Productive", worth: 2, desc: "Destroy downed golem/item. Gain 1d3 coins." },
+        { name: "HASH", type: "Productive", worth: 2, desc: "Make Guard roll. Recover 1 impairment on 16+." },
+        { name: "MISHMASH", type: "Productive", worth: 1, desc: "Roll 1d6 + Nimbleness. If 7+, steal item from BtB/Stunned golem." },
+        { name: "SASH", type: "Productive", worth: 2, desc: "Mind roll. If 3+, give +1D bonus on next roll to a LoS golem." },
+        { name: "TRASH", type: "Productive", worth: 1, desc: "Clout roll. On 16+, destroy item/objective/downed BtB golem." },
+
+        // Ethereal Commands
+        { name: "ASH", type: "Ethereal", worth: 3, desc: "Mind roll. On 4+ Target within 8\" is magically attacked."},
+        { name: "FLASH", type: "Ethereal", worth: 2, desc: "Select target within 5\", it is magically attacked." },
+        { name: "RASH", type: "Ethereal", worth: 3, desc: "Mind roll. Target w/in 3+mind roll in inches now rots (-1 Durability at End of Round)."},
+        { name: "SPLASH", type: "Ethereal", worth: 3, desc: "Mind roll. Target w/in range and all golems w/in 1d3 inches magically attacked." },
+        { name: "ZASH", type: "Ethereal", worth: 2, desc: "Mind roll. On 3+, transfer Mind roll result Durability to downed golem w/in 3\"." },
+    ];
+
+    const defaultCommands = ["DASH", "BASH", "STASH"]; //
+
+    // STATE
+    let currentKeywords = new Set();
+    let currentCommands = new Set(defaultCommands);
+
+    // INIT
+    function init() {
+        renderControls();
+        updateBuilder();
+    }
+
+    function renderControls() {
+        // Render Body Keywords
+        const kwContainer = document.getElementById('keyword-list');
+        keywordsData.forEach((kw, index) => {
+            const label = document.createElement('label');
+            label.innerHTML = `
+                <input type="checkbox" onchange="toggleKeyword(${index})" id="kw-${index}">
+                <div class="item-details">
+                    <span class="item-name">${kw.name} (${kw.cost} W)</span>
+                    <span class="item-desc">${kw.effect}</span>
+                </div>
+            `;
+            kwContainer.appendChild(label);
+        });
+
+        // Render Commands
+        const cmdContainer = document.getElementById('command-list');
+        commandsData.forEach((cmd, index) => {
+            const isChecked = defaultCommands.includes(cmd.name) ? 'checked' : '';
+            const label = document.createElement('label');
+            label.innerHTML = `
+                <input type="checkbox" onchange="toggleCommand('${cmd.name}')" ${isChecked} id="cmd-${cmd.name}">
+                <div class="item-details">
+                    <span class="item-name">${cmd.name} (${cmd.worth} W)</span>
+                    <span class="item-desc">${cmd.desc}</span>
+                </div>
+            `;
+            cmdContainer.appendChild(label);
+        });
+    }
+
+    // UPDATE NAME
+    window.updateName = () => {
+        const nameInput = document.getElementById('golem-name-input').value;
+        const cardHeader = document.getElementById('card-header-text');
+        cardHeader.innerText = nameInput ? nameInput.toUpperCase() : "GOLEM MODEL";
+    }
+
+    // ASCII GENERATION
+    window.generateASCII = () => {
+        const nameInput = document.getElementById('golem-name-input').value;
+        const name = nameInput ? nameInput.toUpperCase() : "GOLEM MODEL";
+        
+        const dur = document.getElementById('val-dur').innerText;
+        const nimb = document.getElementById('val-nimb').innerText;
+        const clout = document.getElementById('val-clout').innerText;
+        const ward = document.getElementById('val-ward').innerText;
+        const mind = document.getElementById('val-mind').innerText;
+        const range = document.getElementById('val-range').innerText;
+
+        const width = 50;
+        const thickBorder = "+" + "=".repeat(width) + "+";
+        const thinBorder  = "+" + "-".repeat(width) + "+";
+        const emptyLine   = "|" + " ".repeat(width) + "|";
+
+        // Helper to center text
+        const center = (text) => {
+            const padding = Math.max(0, width - text.length);
+            const left = Math.floor(padding / 2);
+            const right = padding - left;
+            return "|" + " ".repeat(left) + text + " ".repeat(right) + "|";
+        };
+
+        // Helper for left aligned text with padding
+        const left = (text) => {
+            return "|" + (" " + text).padEnd(width, " ") + "|";
+        };
+
+        // Helper for two column stats
+        const twoCol = (label1, val1, label2, val2) => {
+            const colW = width / 2;
+            const leftStr = ` ${label1}: ${val1}`;
+            const rightStr = ` ${label2}: ${val2}`;
+            // Adjust right string to start at middle
+            const leftPart = leftStr.padEnd(colW, " ");
+            const rightPart = rightStr.padEnd(colW, " ");
+            return "|" + leftPart + rightPart + "|";
+        };
+
+        // Word wrap helper
+        const wrap = (text, maxWidth) => {
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxWidth) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        };
+
+        let output = [];
+        output.push(thickBorder);
+        output.push(center(name));
+        output.push(thickBorder);
+        output.push(twoCol("DURABILITY", dur, "NIMBLENESS", nimb));
+        output.push(twoCol("CLOUT", clout, "WARD", ward));
+        output.push(twoCol("MIND", mind, "RANGE", range));
+        output.push(thinBorder);
+        
+        output.push(left("BODY:"));
+        if (currentKeywords.size === 0) {
+            output.push(left(" None"));
+        } else {
+            currentKeywords.forEach(kw => {
+                output.push(left(` > ${kw.name.toUpperCase()} (${kw.cost} W)`));
+            });
+        }
+        output.push(thinBorder);
+
+        output.push(left("COMMANDS:"));
+        commandsData.forEach(cmd => {
+            if (currentCommands.has(cmd.name)) {
+                output.push(left(` [${cmd.name}] (${cmd.worth} W)`));
+                // Wrap description
+                const wrappedDesc = wrap(cmd.desc, width - 4); // -4 for padding "|  ... |"
+                wrappedDesc.forEach(line => {
+                    output.push("|" + `   ${line}`.padEnd(width, " ") + "|");
+                });
+                output.push(emptyLine);
+            }
+        });
+        
+        // Remove last empty line if exists
+        if(output[output.length-1] === emptyLine) output.pop();
+
+        output.push(thickBorder);
+
+        // Create Blob and Download
+        const textBlob = new Blob([output.join("\n")], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.download = `${name.toLowerCase().replace(/\s/g, '-')}-card.txt`;
+        link.href = window.URL.createObjectURL(textBlob);
+        link.click();
+    };
+
+    // LOGIC
+    window.toggleKeyword = (index) => {
+        const kw = keywordsData[index];
+        const checkbox = document.getElementById(`kw-${index}`);
+        
+        if (checkbox.checked) {
+            // 1. Check Mutual Exclusivity: Remove other items in the same group
+            let itemsToRemove = [];
+            currentKeywords.forEach(existingKw => {
+                if (existingKw.group === kw.group) {
+                    itemsToRemove.push(existingKw);
+                }
+            });
+
+            // 2. Calculate potential points if we swap
+            let currentPoints = 0;
+            currentKeywords.forEach(k => currentPoints += k.cost);
+            
+            let recoveredPoints = 0;
+            itemsToRemove.forEach(k => recoveredPoints += k.cost);
+            
+            const newTotal = currentPoints - recoveredPoints + kw.cost;
+
+            if (newTotal > 7) {
+                alert("Body Worth limit reached! Max 7 Worth allowed.");
+                checkbox.checked = false;
+                return;
+            }
+
+            // Apply Swap
+            itemsToRemove.forEach(existingKw => {
+                currentKeywords.delete(existingKw);
+                const existIdx = keywordsData.indexOf(existingKw);
+                if (existIdx > -1) document.getElementById(`kw-${existIdx}`).checked = false;
+            });
+
+            currentKeywords.add(kw);
+
+        } else {
+            currentKeywords.delete(kw);
+        }
+        updateBuilder();
+    }
+
+    window.toggleCommand = (name) => {
+        const cmd = commandsData.find(c => c.name === name);
+        const checkbox = document.getElementById(`cmd-${name}`);
+
+        if (currentCommands.has(name)) {
+            currentCommands.delete(name);
+        } else {
+            let currentWorth = 0;
+            commandsData.forEach(c => {
+                if (currentCommands.has(c.name)) currentWorth += c.worth;
+            });
+            
+            if (currentWorth + cmd.worth > 10) {
+                 alert("Command limit reached! Max 10 Worth allowed.");
+                 checkbox.checked = false;
+                 return;
+            }
+            currentCommands.add(name);
+        }
+        updateBuilder();
+    }
+
+    function updateBuilder() {
+        let stats = { ...baseStats };
+        let spentPoints = 0;
+        let commandWorth = 0;
+        let range = "BtB"; // Default Range
+
+        // Apply Body Keywords
+        currentKeywords.forEach(kw => {
+            spentPoints += kw.cost;
+            if (kw.effect.includes("TO DURABILITY")) stats.durability += parseInt(kw.effect.match(/\+(\d)/)[1]);
+            if (kw.effect.includes("TO NIMBLENESS")) stats.nimbleness += parseInt(kw.effect.match(/\+(\d)/)[1]);
+            if (kw.effect.includes("TO CLOUT")) stats.clout += parseInt(kw.effect.match(/\+(\d)/)[1]);
+            if (kw.effect.includes("TO WARD")) stats.ward += parseInt(kw.effect.match(/\+(\d)/)[1]);
+            if (kw.effect.includes("TO MIND")) stats.mind += parseInt(kw.effect.match(/\+(\d)/)[1]);
+            
+            // Range Logic
+            if (kw.name === "Encroaching") range = '3"';
+            if (kw.name === "Stalking") range = '6"';
+            if (kw.name === "Harrowing") range = '9"';
+        });
+
+        // Calculate Command Worth
+        commandsData.forEach(cmd => {
+            if (currentCommands.has(cmd.name)) {
+                commandWorth += cmd.worth;
+            }
+        });
+
+        // Update DOM Stats
+        document.getElementById('val-dur').innerText = stats.durability;
+        document.getElementById('val-nimb').innerText = stats.nimbleness;
+        document.getElementById('val-clout').innerText = stats.clout;
+        document.getElementById('val-ward').innerText = stats.ward;
+        document.getElementById('val-mind').innerText = stats.mind;
+        document.getElementById('val-range').innerText = range;
+
+        // Update Points Display
+        const kwDisplay = document.getElementById('kw-points');
+        kwDisplay.innerText = spentPoints;
+        kwDisplay.style.color = (spentPoints > 7) ? "red" : "var(--accent-color)";
+
+        const cmdDisplay = document.getElementById('cmd-worth');
+        cmdDisplay.innerText = commandWorth;
+        cmdDisplay.style.color = (commandWorth > 10) ? "red" : "var(--accent-color)";
+
+        // Update Card Keywords List
+        const kwListEl = document.getElementById('card-keywords');
+        if (currentKeywords.size === 0) {
+            kwListEl.innerText = "None";
+        } else {
+            kwListEl.innerText = Array.from(currentKeywords).map(k => k.name).join(", ");
+        }
+
+        // Update Card Commands List
+        const cmdListEl = document.getElementById('card-commands');
+        cmdListEl.innerHTML = '';
+        commandsData.forEach(cmd => {
+            if (currentCommands.has(cmd.name)) {
+                const div = document.createElement('div');
+                div.className = 'command-item';
+                div.innerHTML = `<span class="command-name">${cmd.name}:</span> ${cmd.desc}`;
+                cmdListEl.appendChild(div);
+            }
+        });
+    }
+
+    // Run
+    init();
+
+</script>
+</body>
+</html>
